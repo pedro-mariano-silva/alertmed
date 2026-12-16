@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "alertmed",
+    "name": "AlertMed",
     "slug": "alertmed",
     "version": "1.0.0",
     "scheme": "alertmed",
@@ -16,13 +16,18 @@
       "supportsTablet": true
     },
     "android": {
+      "package": "com.alertmed.app",
+      "versionCode": 1,
       "adaptiveIcon": {
         "backgroundColor": "#E6F4FE",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
-      "predictiveBackGestureEnabled": false
+      "predictiveBackGestureEnabled": false,
+      "permissions": [
+        "android.permission.SCHEDULE_EXACT_ALARM"
+      ]
     },
     "web": {
       "favicon": "./assets/favicon.png"
@@ -30,7 +35,9 @@
     "plugins": [
       "expo-font",
       "@react-native-community/datetimepicker",
-      "expo-status-bar"
+      "expo-status-bar",
+      "expo-sqlite",
+      "expo-notifications"
     ]
   }
 }

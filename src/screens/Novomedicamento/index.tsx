@@ -1,11 +1,12 @@
 import { View, Text, Image, TouchableOpacity, TextInput, Alert } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
-import DateTimePicker from '@react-native-community/datetimepicker';
+import DateTimePicker, { DateTimePickerEvent } from '@react-native-community/datetimepicker';
 import { useState } from 'react';
 import { useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { RootStackParamList } from '../../navigation/types';
 import { supabase } from '../../lib/supabase';
+import { agendarNotificacoesMedicamento } from '../../services/notifications';
 import styles from './styles';
 
 type NavigationProps = NativeStackNavigationProp<RootStackParamList, 'Novomedicamento'>;
@@ -20,6 +21,8 @@ const mapaDiasSemana: Record<string, number> = {
   SAB: 6,
 };
 
+const diasSemana = ['SEG', 'TER', 'QUA', 'QUI', 'SEX', 'SAB', 'DOM'];
+
 export default function Novomedicamento() {
   const navigation = useNavigation<NavigationProps>();
 
@@ -29,8 +32,6 @@ export default function Novomedicamento() {
   const [mostrarPicker, setMostrarPicker] = useState(false);
   const [horaSelecionada, setHoraSelecionada] = useState(new Date());
   const [loading, setLoading] = useState(false);
-
-  const diasSemana = ['SEG', 'TER', 'QUA', 'QUI', 'SEX', 'SAB', 'DOM'];
   const [diasSelecionados, setDiasSelecionados] = useState<string[]>([]);
 
   function removerHorario(index: number) {
@@ -43,21 +44,18 @@ export default function Novomedicamento() {
     setMostrarPicker(true);
   }
 
-  function selecionarHorario(event: any, date: Date | undefined) {
+  function selecionarHorario(event: DateTimePickerEvent, date?: Date) {
     setMostrarPicker(false);
 
-    if (date) {
+    if (event.type === 'set' && date) {
       setHoraSelecionada(date);
 
-      const horaFormatada = date.toLocaleTimeString([], {
-        hour: '2-digit',
-        minute: '2-digit',
-        hour12: false,
-      });
+      const horas = String(date.getHours()).padStart(2, '0');
+      const minutos = String(date.getMinutes()).padStart(2, '0');
+      const horaFormatada = `${horas}:${minutos}`;
 
       if (!horarios.includes(horaFormatada)) {
-        const listaAtualizada = [...horarios, horaFormatada];
-        listaAtualizada.sort();
+        const listaAtualizada = [...horarios, horaFormatada].sort();
         setHorarios(listaAtualizada);
       }
     }
@@ -68,6 +66,14 @@ export default function Novomedicamento() {
       setDiasSelecionados(diasSelecionados.filter((d) => d !== dia));
     } else {
       setDiasSelecionados([...diasSelecionados, dia]);
+    }
+  }
+
+  function toggleTodosOsDias() {
+    if (diasSelecionados.length === diasSemana.length) {
+      setDiasSelecionados([]);
+    } else {
+      setDiasSelecionados([...diasSemana]);
     }
   }
 
@@ -105,6 +111,7 @@ export default function Novomedicamento() {
         return;
       }
 
+      // 1. Cria o registro principal do medicamento
       const { data: medicamentoCriado, error: erroMedicamento } = await supabase
         .from('medicamentos')
         .insert([
@@ -125,35 +132,38 @@ export default function Novomedicamento() {
         return;
       }
 
+      // 2. Insere horários e dias em paralelo
       const payloadHorarios = horarios.map((horario) => ({
         medicamento_id: medicamentoCriado.id,
         horario,
       }));
-
-      const { error: erroHorarios } = await supabase
-        .from('medicamento_horarios')
-        .insert(payloadHorarios);
-
-      if (erroHorarios) {
-        console.log('Erro ao salvar horários:', erroHorarios);
-        Alert.alert('Erro', 'O medicamento foi criado, mas os horários não puderam ser salvos.');
-        return;
-      }
 
       const payloadDias = diasSelecionados.map((dia) => ({
         medicamento_id: medicamentoCriado.id,
         dia_semana: mapaDiasSemana[dia],
       }));
 
-      const { error: erroDias } = await supabase
-        .from('medicamento_dias')
-        .insert(payloadDias);
+      const [{ error: erroHorarios }, { error: erroDias }] = await Promise.all([
+        supabase.from('medicamento_horarios').insert(payloadHorarios),
+        supabase.from('medicamento_dias').insert(payloadDias),
+      ]);
 
-      if (erroDias) {
-        console.log('Erro ao salvar dias:', erroDias);
-        Alert.alert('Erro', 'O medicamento foi criado, mas os dias não puderam ser salvos.');
+      // Rollback caso alguma tabela filha falhe, evitando medicamento sem horário/dia no banco
+      if (erroHorarios || erroDias) {
+        console.log('Erro ao salvar horários/dias:', erroHorarios, erroDias);
+        await supabase.from('medicamentos').delete().eq('id', medicamentoCriado.id);
+        Alert.alert('Erro', 'Não foi possível salvar os horários e dias do medicamento.');
         return;
       }
+
+      // 3. Agenda as notificações locais no dispositivo
+      await agendarNotificacoesMedicamento({
+        medicamentoId: medicamentoCriado.id,
+        nome: nomeMedicamento.trim(),
+        dosagem: dosagem.trim(),
+        horarios,
+        diasSelecionados,
+      });
 
       Alert.alert('Sucesso', 'Medicamento salvo com sucesso.', [
         {
@@ -168,6 +178,8 @@ export default function Novomedicamento() {
       setLoading(false);
     }
   }
+
+  const todosSelecionados = diasSelecionados.length === diasSemana.length;
 
   return (
     <View style={styles.container}>
@@ -231,7 +243,15 @@ export default function Novomedicamento() {
         ))}
       </View>
 
-      <Text style={styles.titleDias}>Dias da semana:</Text>
+      <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+        <Text style={styles.titleDias}>Dias da semana:</Text>
+
+        <TouchableOpacity onPress={toggleTodosOsDias}>
+          <Text style={{ color: '#FF8F00', fontWeight: 'bold', fontSize: 13 }}>
+            {todosSelecionados ? 'Limpar dias' : 'Todos os dias'}
+          </Text>
+        </TouchableOpacity>
+      </View>
 
       <View style={styles.containerDias}>
         {diasSemana.map((dia) => {

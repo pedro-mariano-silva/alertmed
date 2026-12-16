@@ -31,6 +31,16 @@ const mapaDiaNumeroParaSigla: Record<number, string> = {
   6: 'SAB',
 };
 
+const siglaParaNumero: Record<string, number> = {
+  DOM: 0,
+  SEG: 1,
+  TER: 2,
+  QUA: 3,
+  QUI: 4,
+  SEX: 5,
+  SAB: 6,
+};
+
 type MedicamentoResponse = {
   id: string;
   nome: string;
@@ -52,10 +62,7 @@ export default function Medicamento() {
   const [proximoMedicamento, setProximoMedicamento] = useState<ProximoMedicamento>(null);
   const [loading, setLoading] = useState(false);
 
-  useEffect(() => {
-    carregarMedicamentos();
-  }, []);
-
+  // Carrega ao montar a tela e sempre que ela voltar a ficar em foco
   useFocusEffect(
     useCallback(() => {
       carregarMedicamentos();
@@ -114,7 +121,9 @@ export default function Medicamento() {
             .filter(Boolean)
             .sort();
 
-          const diasSelecionados = (item.medicamento_dias || [])
+          // Ordena numericamente (0 a 6) antes de converter para DOM, SEG, TER...
+          const diasSelecionados = [...(item.medicamento_dias || [])]
+            .sort((a, b) => a.dia_semana - b.dia_semana)
             .map((d) => mapaDiaNumeroParaSigla[d.dia_semana])
             .filter(Boolean);
 
@@ -162,6 +171,8 @@ export default function Medicamento() {
                 return;
               }
 
+              // TODO: Cancelar notificações locais agendadas para este medicamento (id)
+
               const novaLista = medicamentos.filter((item) => item.id !== id);
               setMedicamentos(novaLista);
             } catch (error) {
@@ -186,65 +197,64 @@ export default function Medicamento() {
     return dias.join(', ');
   }
 
-  function obterDiaAtual(): string {
-    const diasSemana = ['DOM', 'SEG', 'TER', 'QUA', 'QUI', 'SEX', 'SAB'];
-    const hoje = new Date();
-    return diasSemana[hoje.getDay()];
-  }
-
   function converterHorarioParaMinutos(horario: string): number {
     const [hora, minuto] = horario.split(':').map(Number);
     return hora * 60 + minuto;
   }
 
   function atualizarProximoMedicamento(lista: MedicamentoItem[]) {
-  const agora = new Date();
-  const diaAtual = obterDiaAtual();
-  const minutosAtuais = agora.getHours() * 60 + agora.getMinutes();
+    const agora = new Date();
+    const diaHojeIndex = agora.getDay(); // 0 (DOM) a 6 (SAB)
+    const minutosAtuais = agora.getHours() * 60 + agora.getMinutes();
 
-  type ProximoCalculado = {
-    nome: string;
-    horario: string;
-    diferenca: number;
-  };
+    type ProximoCalculado = {
+      nome: string;
+      horario: string;
+      diferenca: number;
+    };
 
-  let proximo: ProximoCalculado | null = null;
+    let proximo: ProximoCalculado | null = null;
 
-  for (const medicamento of lista) {
-    const dias = medicamento.diasSelecionados || [];
-    const medicamentoValeHoje = dias.length === 0 || dias.includes(diaAtual);
+    for (const medicamento of lista) {
+      const dias = medicamento.diasSelecionados || [];
+      const diasNumeros =
+        dias.length === 0
+          ? [0, 1, 2, 3, 4, 5, 6]
+          : dias.map((d) => siglaParaNumero[d]).filter((n) => n !== undefined);
 
-    if (!medicamentoValeHoje) {
-      continue;
+      for (const diaAlvo of diasNumeros) {
+        const diasAteAlvo = (diaAlvo - diaHojeIndex + 7) % 7;
+
+        for (const horario of medicamento.horarios) {
+          const minutosHorario = converterHorarioParaMinutos(horario);
+          let diferencaTotal = diasAteAlvo * 24 * 60 + (minutosHorario - minutosAtuais);
+
+          // Se for hoje (diasAteAlvo === 0) e o horário já passou, joga para a próxima semana
+          if (diferencaTotal < 0) {
+            diferencaTotal += 7 * 24 * 60;
+          }
+
+          if (proximo === null || diferencaTotal < proximo.diferenca) {
+            proximo = {
+              nome: medicamento.nome,
+              horario,
+              diferenca: diferencaTotal,
+            };
+          }
+        }
+      }
     }
 
-    for (const horario of medicamento.horarios) {
-      const minutosHorario = converterHorarioParaMinutos(horario);
-      let diferenca = minutosHorario - minutosAtuais;
-
-      if (diferenca < 0) {
-        diferenca += 24 * 60;
-      }
-
-      if (proximo === null || diferenca < proximo.diferenca) {
-        proximo = {
-          nome: medicamento.nome,
-          horario,
-          diferenca,
-        };
-      }
+    if (proximo !== null) {
+      setProximoMedicamento({
+        nome: proximo.nome,
+        horario: proximo.horario,
+      });
+    } else {
+      setProximoMedicamento(null);
     }
   }
 
-  if (proximo !== null) {
-    setProximoMedicamento({
-      nome: proximo.nome,
-      horario: proximo.horario,
-    });
-  } else {
-    setProximoMedicamento(null);
-  }
-}
   return (
     <View style={styles.container}>
       <TouchableOpacity
