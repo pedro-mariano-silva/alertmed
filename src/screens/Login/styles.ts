@@ -11,10 +11,10 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 34,
     fontWeight: 'bold',
-    top:'-42%'
+    top:'-33%'
   },
   logo:{
-    top: '-25%',
+    top: '-15%',
     width: '80%'
   },
   inputEmail:{
@@ -25,7 +25,7 @@ const styles = StyleSheet.create({
     width:285,
     textAlignVertical:'center',
     textAlign:'center',
-    top:'-38%',
+    top:'-30%',
     height:50,
      fontSize: 20,
     fontFamily: 'Inter_700Bold',
@@ -43,7 +43,7 @@ const styles = StyleSheet.create({
     textAlign:'center',
     textAlignVertical:'center',
     width:285,
-    top:'-35%',
+    top:'60%',
     color: '#000000',
     fontFamily: 'Inter_700Bold',   
     borderWidth: 1,
@@ -53,7 +53,7 @@ const styles = StyleSheet.create({
   buttonLogin:{
     backgroundColor: '#E53935',
      borderRadius: 150,
-    top:'-28%',
+    top:'-25%',
     width:160,
     height:40,
     alignItems: 'center',
@@ -93,7 +93,7 @@ const styles = StyleSheet.create({
     fontFamily: 'Inter_700Bold',    
   },
   rememberContainer:{
-    top: -330,
+    top: -335,
     left: 120,
       flexDirection: 'row',
   alignItems: 'center',
@@ -113,7 +113,7 @@ const styles = StyleSheet.create({
   justifyContent: 'center',
   alignItems: 'center',
   marginRight: 8,
-  top:'-170%'
+  top:'-85%'
 
   },
 
@@ -125,7 +125,7 @@ const styles = StyleSheet.create({
   },
   rememberText:{
     fontFamily: 'Inter_700Bold',
-    top:'-170%'
+    top:'-80%'
 
   },
 
@@ -150,7 +150,7 @@ senhaContainer: {
 eyeButton: {
   position: 'absolute',
   right: 75,
-  top: -28,
+  top: 30,
   height: 57,
   justifyContent: 'center',
   alignItems: 'center',
