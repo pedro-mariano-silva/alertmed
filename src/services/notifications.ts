@@ -1,4 +1,4 @@
-import { Platform } from 'react-native';
+import { Alert, Platform } from 'react-native';
 import * as Notifications from 'expo-notifications';
 
 // Define como a notificação se comporta se disparar enquanto o app estiver aberto
@@ -49,6 +49,45 @@ function calcularHorarioComAntecedencia(
   };
 }
 
+export async function garantirPermissaoAlarmeExato(): Promise<boolean> {
+  if (Platform.OS !== 'android') return true;
+
+  try {
+    const exactAlarm = await Notifications.getExactAlarmPermissionsAsync();
+    if (exactAlarm.granted) return true;
+
+    return await new Promise<boolean>((resolve) => {
+      Alert.alert(
+        'Permitir alarmes exatos',
+        'Para que o AlertMed avise no minuto exato do seu remédio (sem atrasos), ative a permissão de "Alarmes e lembretes" na próxima tela.',
+        [
+          {
+            text: 'Agora não',
+            style: 'cancel',
+            onPress: () => resolve(false),
+          },
+          {
+            text: 'Ativar',
+            onPress: async () => {
+              try {
+                const result =
+                  await Notifications.requestExactAlarmPermissionsAsync();
+                resolve(result.granted);
+              } catch (e) {
+                console.log('Erro ao solicitar alarme exato:', e);
+                resolve(false);
+              }
+            },
+          },
+        ]
+      );
+    });
+  } catch (e) {
+    console.log('Aviso ao verificar permissão de alarme exato:', e);
+    return false;
+  }
+}
+
 export async function configurarNotificacoes(): Promise<boolean> {
   if (Platform.OS === 'android') {
     try {
@@ -75,7 +114,15 @@ export async function configurarNotificacoes(): Promise<boolean> {
     statusFinal = status;
   }
 
-  return statusFinal === 'granted';
+  if (statusFinal !== 'granted') {
+    return false;
+  }
+
+  if (Platform.OS === 'android') {
+    await garantirPermissaoAlarmeExato();
+  }
+
+  return true;
 }
 
 type AgendarParams = {
@@ -144,7 +191,9 @@ export async function agendarNotificacoesMedicamento({
             weekday: ajustado.weekday,
             hour: ajustado.hour,
             minute: ajustado.minute,
-            channelId: Platform.OS === 'android' ? CHANNEL_ID : undefined,
+            ...(Platform.OS === 'android'
+              ? { channelId: CHANNEL_ID, delivery: 'alarmClock' }
+              : {}),
           },
         });
       }

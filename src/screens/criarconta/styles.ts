@@ -19,49 +19,53 @@ const styles = StyleSheet.create({
   },
   inputNome: {
     backgroundColor: '#FFF',
-    padding: 8,
+    color: '#1A1A1A',
+    paddingVertical: 0,
+    paddingLeft: 35,
+    paddingRight: 16,
     borderRadius: 95,
     marginBottom: 20,
     width: 350,
-    paddingLeft: 35,
     top: '-40%',
-    height: 39,
+    height: 44,
     fontSize: 15,
     borderWidth: 1,
     borderColor: '#b4b4b4',
-
+    textAlignVertical: 'center',
   },
-
 
   inputCadEmail: {
     backgroundColor: '#FFF',
-    padding: 8,
+    color: '#1A1A1A',
+    paddingVertical: 0,
+    paddingLeft: 39,
+    paddingRight: 16,
     borderRadius: 95,
     marginBottom: 20,
     width: 350,
-    paddingLeft: 39,
     top: '-42%',
-    height: 39,
+    height: 44,
     fontSize: 15,
     borderWidth: 1,
     borderColor: '#b4b4b4',
-
+    textAlignVertical: 'center',
   },
 
   inputCadSenha: {
     backgroundColor: '#FFF',
-    padding: 8,
+    color: '#1A1A1A',
+    paddingVertical: 0,
+    paddingLeft: 38,
+    paddingRight: 44,
     borderRadius: 95,
     marginBottom: 10,
     width: 350,
-    paddingLeft: 35,
     top: '-43.9%',
-    height: 39,
+    height: 44,
     fontSize: 15,
     borderWidth: 1,
     borderColor: '#b4b4b4',
-
-
+    textAlignVertical: 'center',
   },
 
   iconUser: {

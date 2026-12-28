@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { useFonts } from 'expo-font';
 import { Inter_400Regular, Inter_700Bold } from '@expo-google-fonts/inter';
 import { View, ActivityIndicator, Linking } from 'react-native';
@@ -22,27 +22,51 @@ const linking = {
   },
 };
 
+function pegarParametro(texto: string, chave: string): string | null {
+  const pares = texto.split('&');
+  for (const par of pares) {
+    const [k, v] = par.split('=');
+    if (k === chave && v) {
+      return decodeURIComponent(v);
+    }
+  }
+  return null;
+}
+
 export default function App() {
   const [fontsLoaded] = useFonts({
     Inter_400Regular,
     Inter_700Bold,
   });
 
+  const pendenteResetSenhaRef = useRef(false);
+
+  function irParaCriarNovaSenha() {
+    if (navigationRef.isReady()) {
+      pendenteResetSenhaRef.current = false;
+      navigationRef.reset({
+        index: 0,
+        routes: [{ name: 'criarNovaSenha' }],
+      });
+    } else {
+      pendenteResetSenhaRef.current = true;
+    }
+  }
+
   useEffect(() => {
     configurarNotificacoes();
   }, []);
 
   useEffect(() => {
-async function processarLinkRecuperacao(url?: string | null) {
-  if (!url || !url.includes('reset-password')) return;
+    async function processarLinkRecuperacao(url?: string | null) {
+      if (!url || !url.includes('reset-password')) return;
 
       try {
         // Caso padrão (Implicit flow): tokens vêm após o "#"
         const fragmento = url.split('#')[1];
         if (fragmento) {
-          const params = new URLSearchParams(fragmento);
-          const access_token = params.get('access_token');
-          const refresh_token = params.get('refresh_token');
+          const access_token = pegarParametro(fragmento, 'access_token');
+          const refresh_token = pegarParametro(fragmento, 'refresh_token');
 
           if (access_token && refresh_token) {
             const { error } = await supabase.auth.setSession({
@@ -50,8 +74,10 @@ async function processarLinkRecuperacao(url?: string | null) {
               refresh_token,
             });
 
-            if (!error && navigationRef.isReady()) {
-              navigationRef.navigate('criarNovaSenha');
+            if (!error) {
+              irParaCriarNovaSenha();
+            } else {
+              console.log('Erro ao definir sessão:', error.message);
             }
             return;
           }
@@ -60,14 +86,15 @@ async function processarLinkRecuperacao(url?: string | null) {
         // Caso alternativo (PKCE): código vem após o "?"
         const query = url.split('?')[1]?.split('#')[0];
         if (query) {
-          const params = new URLSearchParams(query);
-          const code = params.get('code');
+          const code = pegarParametro(query, 'code');
 
           if (code) {
             const { error } = await supabase.auth.exchangeCodeForSession(code);
 
-            if (!error && navigationRef.isReady()) {
-              navigationRef.navigate('criarNovaSenha');
+            if (!error) {
+              irParaCriarNovaSenha();
+            } else {
+              console.log('Erro ao trocar code por sessão:', error.message);
             }
           }
         }
@@ -93,7 +120,15 @@ async function processarLinkRecuperacao(url?: string | null) {
   }
 
   return (
-    <NavigationContainer ref={navigationRef} linking={linking}>
+    <NavigationContainer
+      ref={navigationRef}
+      linking={linking}
+      onReady={() => {
+        if (pendenteResetSenhaRef.current) {
+          irParaCriarNovaSenha();
+        }
+      }}
+    >
       <AppNavigator />
     </NavigationContainer>
   );
