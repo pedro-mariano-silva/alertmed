@@ -14,8 +14,8 @@ Projeto desenvolvido com **React Native + Expo**.
 - ✅ Listagem dos medicamentos cadastrados
 - ✅ Exclusão de medicamentos
 - ✅ Tela de próximo medicamento
-- 🔜 Notificações de lembrete (em desenvolvimento)
-- 🔜 Histórico de medicação (em desenvolvimento)
+- ✅ Notificações de lembrete
+
 
 ---
 
