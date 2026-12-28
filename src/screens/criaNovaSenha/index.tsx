@@ -1,4 +1,11 @@
-import { View, Text, Image, TextInput, TouchableOpacity, Alert } from 'react-native';
+import {
+  View,
+  Text,
+  Image,
+  TextInput,
+  TouchableOpacity,
+  Alert,
+} from 'react-native';
 import Feather from '@expo/vector-icons/Feather';
 import SimpleLineIcons from '@expo/vector-icons/SimpleLineIcons';
 import { useState } from 'react';
@@ -13,6 +20,22 @@ type NavigationProps = NativeStackNavigationProp<
   'criarNovaSenha'
 >;
 
+function traduzirErroNovaSenha(mensagem: string): string {
+  const msg = mensagem.toLowerCase();
+
+  if (msg.includes('different from the old password')) {
+    return 'A nova senha deve ser diferente da senha anterior.';
+  }
+  if (msg.includes('session') || msg.includes('expired') || msg.includes('jwt')) {
+    return 'O link de recuperação expirou ou é inválido. Solicite um novo link.';
+  }
+  if (msg.includes('password should be at least')) {
+    return 'A senha deve ter pelo menos 6 caracteres.';
+  }
+
+  return mensagem;
+}
+
 export default function CriarNovaSenha() {
   const navigation = useNavigation<NavigationProps>();
 
@@ -22,8 +45,15 @@ export default function CriarNovaSenha() {
   const [mostrarConfirmarSenha, setMostrarConfirmarSenha] = useState(false);
   const [loading, setLoading] = useState(false);
 
+  function irParaLogin() {
+    navigation.reset({
+      index: 0,
+      routes: [{ name: 'Login' }],
+    });
+  }
+
   async function salvarNovaSenha() {
-    if (!senha || !confirmarSenha) {
+    if (!senha.trim() || !confirmarSenha.trim()) {
       Alert.alert('Atenção', 'Preencha os dois campos de senha.');
       return;
     }
@@ -46,14 +76,16 @@ export default function CriarNovaSenha() {
       });
 
       if (error) {
-        Alert.alert('Erro', error.message);
+        Alert.alert('Erro', traduzirErroNovaSenha(error.message));
         return;
       }
+
+      await supabase.auth.signOut();
 
       Alert.alert('Sucesso', 'Senha redefinida com sucesso!', [
         {
           text: 'OK',
-          onPress: () => navigation.navigate('Login'),
+          onPress: irParaLogin,
         },
       ]);
     } catch (error) {
@@ -84,6 +116,7 @@ export default function CriarNovaSenha() {
           secureTextEntry={!mostrarNovaSenha}
           autoCapitalize="none"
           autoCorrect={false}
+          editable={!loading}
         />
 
         <SimpleLineIcons
@@ -96,6 +129,7 @@ export default function CriarNovaSenha() {
         <TouchableOpacity
           onPress={() => setMostrarNovaSenha(!mostrarNovaSenha)}
           style={styles.iconEye}
+          hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
         >
           <Feather
             name={mostrarNovaSenha ? 'eye' : 'eye-off'}
@@ -115,6 +149,7 @@ export default function CriarNovaSenha() {
           secureTextEntry={!mostrarConfirmarSenha}
           autoCapitalize="none"
           autoCorrect={false}
+          editable={!loading}
         />
 
         <SimpleLineIcons
@@ -127,6 +162,7 @@ export default function CriarNovaSenha() {
         <TouchableOpacity
           onPress={() => setMostrarConfirmarSenha(!mostrarConfirmarSenha)}
           style={styles.iconEye}
+          hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
         >
           <Feather
             name={mostrarConfirmarSenha ? 'eye' : 'eye-off'}
@@ -137,7 +173,7 @@ export default function CriarNovaSenha() {
       </View>
 
       <TouchableOpacity
-        style={styles.buttonCriarNovaSenha}
+        style={[styles.buttonCriarNovaSenha, loading && { opacity: 0.7 }]}
         onPress={salvarNovaSenha}
         disabled={loading}
       >
@@ -146,7 +182,7 @@ export default function CriarNovaSenha() {
         </Text>
       </TouchableOpacity>
 
-      <TouchableOpacity onPress={() => navigation.navigate('Login')}>
+      <TouchableOpacity onPress={irParaLogin} disabled={loading}>
         <Text style={styles.footer}>
           <Text style={styles.textvltarAoLogin}>Voltar ao login</Text>
         </Text>

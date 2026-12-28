@@ -12,6 +12,13 @@ type NavigationProps = NativeStackNavigationProp<
 export default function LinkSenha() {
   const navigation = useNavigation<NavigationProps>();
 
+  function handleVoltarLogin() {
+    navigation.reset({
+      index: 0,
+      routes: [{ name: 'Login' }],
+    });
+  }
+
   return (
     <View style={styles.container}>
       <Image
@@ -20,22 +27,26 @@ export default function LinkSenha() {
         resizeMode="contain"
       />
 
+      <Text style={styles.title}>RECUPERAR SENHA</Text>
+
+      <Text style={styles.subTitle}>
+        Se o e-mail estiver cadastrado, você receberá um link para redefinir sua
+        senha.
+      </Text>
+
+      <Text style={styles.spamText}>
+        Verifique também a caixa de spam ou lixo eletrônico.
+      </Text>
+
       <Image
         source={require('../../../assets/images/check.png')}
         style={styles.check}
         resizeMode="contain"
       />
 
-      <Text style={styles.title}>RECUPERAR SENHA</Text>
-
-      <Text style={styles.subTitle}>
-        Se o e-mail estiver cadastrado, você{'\n'}
-        receberá um link para redefinir sua senha.
-      </Text>
-
       <TouchableOpacity
         style={styles.buttonVoltarLogin}
-        onPress={() => navigation.navigate('Login')}
+        onPress={handleVoltarLogin}
       >
         <Text style={styles.buttonText}>Voltar ao login</Text>
       </TouchableOpacity>

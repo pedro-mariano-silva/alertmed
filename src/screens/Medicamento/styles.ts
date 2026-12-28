@@ -96,7 +96,19 @@ marginLeft:10
 timeImage:{
 width:22,
 height:22
-}
+},
+buttonSair: {
+  marginTop: 10,
+  marginBottom: 20,
+  paddingVertical: 12,
+  borderRadius: 10,
+  borderWidth: 1.5,
+  borderColor: '#DC2626',
+  backgroundColor: 'transparent',
+  alignItems: 'center',
+  justifyContent: 'center',
+},
+
 
 });
 

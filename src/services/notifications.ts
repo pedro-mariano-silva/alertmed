@@ -14,6 +14,9 @@ Notifications.setNotificationHandler({
 
 const CHANNEL_ID = 'alertmed-lembretes';
 
+// Antecedências em minutos: 10 min antes, 5 min antes e na hora exata
+const ANTECEDENCIAS_MINUTOS = [10, 5, 0];
+
 // No expo-notifications, weekday vai de 1 (Domingo) a 7 (Sábado)
 const mapaSiglaParaExpoWeekday: Record<string, number> = {
   DOM: 1,
@@ -24,6 +27,27 @@ const mapaSiglaParaExpoWeekday: Record<string, number> = {
   SEX: 6,
   SAB: 7,
 };
+
+function calcularHorarioComAntecedencia(
+  weekday: number,
+  hour: number,
+  minute: number,
+  minutosAntes: number
+) {
+  let totalMinutos = hour * 60 + minute - minutosAntes;
+  let novoWeekday = weekday;
+
+  if (totalMinutos < 0) {
+    totalMinutos += 24 * 60;
+    novoWeekday = weekday === 1 ? 7 : weekday - 1;
+  }
+
+  return {
+    weekday: novoWeekday,
+    hour: Math.floor(totalMinutos / 60),
+    minute: totalMinutos % 60,
+  };
+}
 
 export async function configurarNotificacoes(): Promise<boolean> {
   if (Platform.OS === 'android') {
@@ -85,20 +109,44 @@ export async function agendarNotificacoesMedicamento({
     for (const horario of horarios) {
       const [hour, minute] = horario.split(':').map(Number);
 
-      await Notifications.scheduleNotificationAsync({
-        content: {
-          title: `Hora do remédio: ${nome}`,
-          body: `Tomar ${dosagem} (${horario})`,
-          sound: 'default',
-          data: { medicamentoId },
-        },
-        trigger: {
-          type: Notifications.SchedulableTriggerInputTypes.WEEKLY,
+      for (const minutosAntes of ANTECEDENCIAS_MINUTOS) {
+        const ajustado = calcularHorarioComAntecedencia(
           weekday,
           hour,
           minute,
-        },
-      });
+          minutosAntes
+        );
+
+        const title =
+          minutosAntes === 0
+            ? `Hora do remédio: ${nome}`
+            : `Em ${minutosAntes} min: ${nome}`;
+
+        const body =
+          minutosAntes === 0
+            ? `Tomar ${dosagem} (${horario})`
+            : `Lembrete para tomar ${dosagem} às ${horario}`;
+
+        await Notifications.scheduleNotificationAsync({
+          content: {
+            title,
+            body,
+            sound: 'default',
+            data: {
+              medicamentoId,
+              minutosAntes,
+              horarioOriginal: horario,
+            },
+          },
+          trigger: {
+            type: Notifications.SchedulableTriggerInputTypes.WEEKLY,
+            weekday: ajustado.weekday,
+            hour: ajustado.hour,
+            minute: ajustado.minute,
+            channelId: Platform.OS === 'android' ? CHANNEL_ID : undefined,
+          },
+        });
+      }
     }
   }
 
@@ -108,7 +156,9 @@ export async function agendarNotificacoesMedicamento({
   console.log(JSON.stringify(agendadas, null, 2));
 }
 
-export async function cancelarNotificacoesMedicamento(medicamentoId: string): Promise<void> {
+export async function cancelarNotificacoesMedicamento(
+  medicamentoId: string
+): Promise<void> {
   const agendadas = await Notifications.getAllScheduledNotificationsAsync();
 
   for (const item of agendadas) {

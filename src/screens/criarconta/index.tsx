@@ -1,4 +1,11 @@
-import { View, Text, Image, TextInput, TouchableOpacity, Alert } from 'react-native';
+import {
+  View,
+  Text,
+  Image,
+  TextInput,
+  TouchableOpacity,
+  Alert,
+} from 'react-native';
 import Feather from '@expo/vector-icons/Feather';
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import SimpleLineIcons from '@expo/vector-icons/SimpleLineIcons';
@@ -15,6 +22,25 @@ type NavigationProps = NativeStackNavigationProp<
   'Criarconta'
 >;
 
+function traduzirErroCadastro(mensagem: string): string {
+  const msg = mensagem.toLowerCase();
+
+  if (msg.includes('already registered') || msg.includes('already exists')) {
+    return 'Este e-mail já está cadastrado.';
+  }
+  if (msg.includes('invalid email') || msg.includes('validate email')) {
+    return 'Informe um endereço de e-mail válido.';
+  }
+  if (msg.includes('password should be at least')) {
+    return 'A senha deve ter pelo menos 6 caracteres.';
+  }
+  if (msg.includes('rate limit')) {
+    return 'Muitas tentativas em pouco tempo. Aguarde um instante e tente novamente.';
+  }
+
+  return mensagem;
+}
+
 export default function Criarconta() {
   const navigation = useNavigation<NavigationProps>();
 
@@ -26,17 +52,18 @@ export default function Criarconta() {
   const [mostrarSenha, setMostrarSenha] = useState(false);
   const [mostrarRepeteSenha, setMostrarRepeteSenha] = useState(false);
 
-  const handleChangeUser = (text: string) => {
-    setUsuario(text);
-  };
-
-  const handleChangeSenha = (text: string) => {
-    setSenha(text);
-  };
-
   async function criarConta() {
-    if (!usuario.trim() || !email.trim() || !senha.trim() || !repeteSenha.trim()) {
+    const nomeLimpo = usuario.trim();
+    const emailLimpo = email.trim().toLowerCase();
+
+    if (!nomeLimpo || !emailLimpo || !senha.trim() || !repeteSenha.trim()) {
       Alert.alert('Atenção', 'Preencha todos os campos.');
+      return;
+    }
+
+    const emailValido = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailLimpo);
+    if (!emailValido) {
+      Alert.alert('Atenção', 'Informe um endereço de e-mail válido.');
       return;
     }
 
@@ -54,17 +81,17 @@ export default function Criarconta() {
       setLoading(true);
 
       const { data, error } = await supabase.auth.signUp({
-        email: email.trim(),
+        email: emailLimpo,
         password: senha,
         options: {
           data: {
-            nome: usuario.trim(),
+            nome: nomeLimpo,
           },
         },
       });
 
       if (error) {
-        Alert.alert('Erro', error.message);
+        Alert.alert('Erro', traduzirErroCadastro(error.message));
         return;
       }
 
@@ -73,12 +100,19 @@ export default function Criarconta() {
         return;
       }
 
+      // Quando o Confirm email está ativado no Supabase, e-mail duplicado
+      // retorna usuário sem identities em vez de lançar erro.
+      if (data.user.identities && data.user.identities.length === 0) {
+        Alert.alert('Atenção', 'Este e-mail já está cadastrado.');
+        return;
+      }
+
       Alert.alert(
-        'Sucesso',
-        'Conta criada com sucesso.',
+        'Parabéns!',
+        'Seu cadastro no AlertMed foi criado com sucesso. Você já pode fazer login!',
         [
           {
-            text: 'OK',
+            text: 'Ir para o login',
             onPress: () => navigation.navigate('Login'),
           },
         ]
@@ -106,10 +140,10 @@ export default function Criarconta() {
         placeholderTextColor="#838282"
         style={styles.inputNome}
         value={usuario}
-        onChangeText={handleChangeUser}
+        onChangeText={setUsuario}
         autoCapitalize="words"
         autoCorrect={false}
-        selection={usuario.length === 0 ? { start: 0, end: 0 } : undefined}
+        editable={!loading}
       />
       <Feather
         name="user"
@@ -127,6 +161,7 @@ export default function Criarconta() {
         keyboardType="email-address"
         autoCapitalize="none"
         autoCorrect={false}
+        editable={!loading}
       />
       <MaterialIcons
         name="alternate-email"
@@ -141,14 +176,16 @@ export default function Criarconta() {
           placeholderTextColor="#838282"
           style={styles.inputCadSenha}
           value={senha}
-          onChangeText={handleChangeSenha}
+          onChangeText={setSenha}
           secureTextEntry={!mostrarSenha}
           autoCapitalize="none"
           autoCorrect={false}
+          editable={!loading}
         />
         <TouchableOpacity
           onPress={() => setMostrarSenha(!mostrarSenha)}
           style={styles.eyeButtonSenha}
+          hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
         >
           <Ionicons
             name={mostrarSenha ? 'eye-off-outline' : 'eye-outline'}
@@ -175,10 +212,12 @@ export default function Criarconta() {
           secureTextEntry={!mostrarRepeteSenha}
           autoCapitalize="none"
           autoCorrect={false}
+          editable={!loading}
         />
         <TouchableOpacity
           onPress={() => setMostrarRepeteSenha(!mostrarRepeteSenha)}
           style={styles.eyeButtonRepeteSenha}
+          hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
         >
           <Ionicons
             name={mostrarRepeteSenha ? 'eye-off-outline' : 'eye-outline'}
@@ -196,7 +235,7 @@ export default function Criarconta() {
       />
 
       <TouchableOpacity
-        style={styles.buttonLogin}
+        style={[styles.buttonLogin, loading && { opacity: 0.7 }]}
         onPress={criarConta}
         disabled={loading}
       >

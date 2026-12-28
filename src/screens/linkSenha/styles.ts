@@ -1,69 +1,57 @@
 import { StyleSheet } from 'react-native';
 
-const styles = StyleSheet.create({
+export default StyleSheet.create({
   container: {
-    paddingTop:97,
     flex: 1,
-    justifyContent: 'center',
+    backgroundColor: '#FFFFFF',
     alignItems: 'center',
-    backgroundColor:'#ffffff'
+    justifyContent: 'center',
+    paddingHorizontal: 28,
+  },
+  logo: {
+    width: 360,
+    height: 200,
+    marginBottom: 16,
   },
   title: {
-    fontSize: 30,
+    fontSize: 24,
     fontWeight: 'bold',
-    top:'-49%'
+    color: '#000000',
+    textAlign: 'center',
+    marginBottom: 16,
   },
-
-  subTitle:{
-        color: '#7D7C7C',
-    fontSize: 18,
-    top: '-44.2%',
-    width: 480,
-    left: 79,
-    fontWeight: 'bold',
-
+  subTitle: {
+    width: '100%',
+    fontSize: 16,
+    color: '#555555',
+    textAlign: 'center',
+    lineHeight: 23,
+    marginBottom: 12,
   },
-
-  logo:{
-    top: '-27%',
-    width: '80%'
+  spamText: {
+    width: '100%',
+    fontSize: 14,
+    color: '#777777',
+    textAlign: 'center',
+    lineHeight: 20,
+    marginBottom: 24,
   },
-
-
-  buttonVoltarLogin:{
-    backgroundColor: '#E53935',
-     borderRadius: 150,
-    top:'-12%',
-    width:230,
-    height:40,
+  check: {
+    width: 72,
+    height: 72,
+    marginBottom: 40,
+  },
+  buttonVoltarLogin: {
+    width: '75%',
+    height: 48,
+    backgroundColor: '#DC3545',
+    borderRadius: 24,
     alignItems: 'center',
-  
+    justifyContent: 'center',
   },
-
-  buttonText:{
-    color: '#FFF',
-      fontSize: 22,
-      top:4.7,
-        fontWeight: 'bold',
-     fontFamily: 'Inter_700Bold',
-
+  buttonText: {
+    color: '#FFFFFF',
+    fontSize: 18,
+    fontWeight: 'bold',
   },
-
-  
-
-  check:{
- 
-  top: '-18%',
-  width: 180,
-  height: 80,
-
-  },
-  rememberText:{
-    fontFamily: 'Inter_700Bold',
-    top:'-170%'
-
-  },
-
 });
-
-export default styles;
