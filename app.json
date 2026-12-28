@@ -7,11 +7,7 @@
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
-    "splash": {
-      "image": "./assets/splash-icon.png",
-      "resizeMode": "contain",
-      "backgroundColor": "#ffffff"
-    },
+ 
     "ios": {
       "supportsTablet": true
     },
@@ -44,6 +40,11 @@
           "color": "#DC3545"
         }
       ]
-    ]
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "b29400b4-6188-434d-9e6b-3a3df1bebd8b"
+      }
+    }
   }
 }
