@@ -132,6 +132,7 @@ export async function agendarNotificacoesMedicamento({
             title,
             body,
             sound: 'default',
+            priority: Notifications.AndroidNotificationPriority.MAX,
             data: {
               medicamentoId,
               minutosAntes,

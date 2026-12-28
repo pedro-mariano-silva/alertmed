@@ -6,46 +6,44 @@ const styles = StyleSheet.create({
     backgroundColor: '#E53935',
     justifyContent: 'center',
     alignItems: 'center',
-    padding: 20,
+    paddingHorizontal: 24,
   },
 
   logoContainer: {
-    width: 140,
-    height: 140,
-    borderRadius: 70,
-   justifyContent: 'center',
+    width: 300,
+    height: 300,
+    justifyContent: 'center',
     alignItems: 'center',
-    marginBottom: 20,
+    marginBottom: 24,
   },
 
- 
-  
+  elipse: {
+    position: 'absolute',
+    width: 280,
+    height: 280,
+  },
+
   logo: {
-  width: 450,
-  height: 280,
-  top:-310,
-  
-},
-elipse:{
-   width: 300,  
-  top:-90
-},
+    width: '90%',
+    height: 220,
+  },
 
   subtitle: {
     color: '#ffffff',
     fontSize: 25,
     fontFamily: 'Inter_700Bold',
-    top: -220,
     textAlign: 'center',
+    marginTop: 8,
   },
 
-  subtitle2:{
+  subtitle2: {
+    position: 'absolute',
+    bottom: 40,
     color: '#ffffff',
     fontSize: 15,
-     fontFamily: 'Inter_700Bold',
-    top: 20,
+    fontFamily: 'Inter_700Bold',
     textAlign: 'center',
-  }
+  },
 });
 
 export default styles;

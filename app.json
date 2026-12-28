@@ -5,20 +5,16 @@
     "version": "1.0.0",
     "scheme": "alertmed",
     "orientation": "portrait",
-    "icon": "./assets/icon.png",
+    "icon": "./assets/images/icon.png",
     "userInterfaceStyle": "light",
- 
     "ios": {
       "supportsTablet": true
     },
     "android": {
       "package": "com.alertmed.app",
-      "versionCode": 1,
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
-        "foregroundImage": "./assets/android-icon-foreground.png",
-        "backgroundImage": "./assets/android-icon-background.png",
-        "monochromeImage": "./assets/android-icon-monochrome.png"
+        "backgroundColor": "#FFFFFF",
+        "foregroundImage": "./assets/images/icon.png"
       },
       "predictiveBackGestureEnabled": false,
       "permissions": [
@@ -26,7 +22,7 @@
       ]
     },
     "web": {
-      "favicon": "./assets/favicon.png"
+      "favicon": "./assets/images/icon.png"
     },
     "plugins": [
       "expo-font",
@@ -39,12 +35,27 @@
           "icon": "./assets/images/notification-icon.png",
           "color": "#DC3545"
         }
+      ],
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/images/logoSplash.png",
+          "imageWidth": 200,
+          "resizeMode": "contain",
+          "backgroundColor": "#E53935"
+        }
       ]
     ],
     "extra": {
       "eas": {
         "projectId": "b29400b4-6188-434d-9e6b-3a3df1bebd8b"
       }
+    },
+    "runtimeVersion": {
+      "policy": "appVersion"
+    },
+    "updates": {
+      "url": "https://u.expo.dev/b29400b4-6188-434d-9e6b-3a3df1bebd8b"
     }
   }
 }
