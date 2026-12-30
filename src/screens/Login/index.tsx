@@ -141,6 +141,10 @@ export default function Login() {
 
   return (
     <View style={styles.container}>
+      <View style={styles.containerVersion} pointerEvents="none">
+        <Text style={styles.versionText}>versão 1.0</Text>
+      </View>
+
       <Image
         source={require('../../../assets/images/logo.png')}
         style={styles.logo}
@@ -185,11 +189,22 @@ export default function Login() {
         >
           <Ionicons
             name={mostrarSenha ? 'eye-off-outline' : 'eye-outline'}
-            size={28}
+            size={26}
             color="#000"
           />
         </TouchableOpacity>
       </View>
+
+      <TouchableOpacity
+        style={styles.rememberContainer}
+        onPress={() => setLembrar(!lembrar)}
+        activeOpacity={0.7}
+      >
+        <View style={[styles.checkbox, lembrar && styles.checkboxChecked]}>
+          {lembrar && <Text style={styles.check}>✓</Text>}
+        </View>
+        <Text style={styles.rememberText}>Lembrar-me</Text>
+      </TouchableOpacity>
 
       <TouchableOpacity
         style={styles.buttonLogin}
@@ -201,30 +216,16 @@ export default function Login() {
         </Text>
       </TouchableOpacity>
 
-      <TouchableOpacity
-        style={styles.footer}
-        onPress={() => navigation.navigate('Criarconta')}
-        hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
-      >
-        <Text style={styles.textCriar}>Criar conta</Text>
-      </TouchableOpacity>
-
-      <Image
-        source={require('../../../assets/images/line.png')}
-        style={styles.line}
-        resizeMode="contain"
-        pointerEvents="none"
-      />
-
-      <Image
-        source={require('../../../assets/images/line.png')}
-        style={styles.line2}
-        resizeMode="contain"
-        pointerEvents="none"
-      />
-
-      <View style={styles.containerVersion} pointerEvents="none">
-        <Text style={styles.versionText}>versão 1.0</Text>
+      <View style={styles.criarContaRow}>
+        <View style={styles.line} />
+        <TouchableOpacity
+          style={styles.footer}
+          onPress={() => navigation.navigate('Criarconta')}
+          hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
+        >
+          <Text style={styles.textCriar}>Criar conta</Text>
+        </TouchableOpacity>
+        <View style={styles.line} />
       </View>
 
       <TouchableOpacity
@@ -234,17 +235,6 @@ export default function Login() {
       >
         <Text style={styles.textForgetPassWord}>Esqueci minha senha</Text>
       </TouchableOpacity>
-
-      <View style={styles.rememberContainer}>
-        <TouchableOpacity
-          style={[styles.checkbox, lembrar && styles.checkboxChecked]}
-          onPress={() => setLembrar(!lembrar)}
-        >
-          {lembrar && <Text style={styles.check}>✓</Text>}
-        </TouchableOpacity>
-
-        <Text style={styles.rememberText}>Lembrar-me</Text>
-      </View>
     </View>
   );
 }
