@@ -1,4 +1,12 @@
-import { View, Text, Image, TextInput, TouchableOpacity, Alert } from 'react-native';
+import {
+  View,
+  Text,
+  Image,
+  TextInput,
+  TouchableOpacity,
+  Alert,
+  Linking,
+} from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useState, useEffect } from 'react';
 import { useNavigation } from '@react-navigation/native';
@@ -56,6 +64,22 @@ export default function Login() {
     }
   }
 
+  async function verificarAcessoComprador(email: string): Promise<boolean> {
+    const { data, error } = await supabase
+      .from('compradores')
+      .select('ativo')
+      .ilike('email', email.trim())
+      .eq('ativo', true)
+      .maybeSingle();
+
+    if (error) {
+      console.log('Erro ao verificar acesso:', error.message);
+      return false;
+    }
+
+    return Boolean(data?.ativo);
+  }
+
   async function fazerLogin() {
     if (!usuario.trim() || !senha.trim()) {
       Alert.alert('Atenção', 'Preencha e-mail e senha.');
@@ -77,6 +101,26 @@ export default function Login() {
 
       if (!data.user) {
         Alert.alert('Erro', 'Não foi possível realizar o login.');
+        return;
+      }
+
+      const emailLogin = data.user.email ?? usuario.trim();
+      const temAcesso = await verificarAcessoComprador(emailLogin);
+
+      if (!temAcesso) {
+        await supabase.auth.signOut();
+        Alert.alert(
+          'Acesso não encontrado',
+          'Este e-mail ainda não possui uma compra ativa do AlertMed. Use o mesmo e-mail informado na compra ou adquira o acesso.',
+          [
+            { text: 'Fechar', style: 'cancel' },
+            {
+              text: 'Adquirir agora',
+              onPress: () =>
+                Linking.openURL('https://alertmed-site-venda.vercel.app/'),
+            },
+          ]
+        );
         return;
       }
 
@@ -120,32 +164,32 @@ export default function Login() {
         onBlur={() => setMostrarCursor(false)}
       />
 
-     <View style={styles.senhaContainer}>
-  <TextInput
-    placeholder="Senha"
-    placeholderTextColor="#000000"
-    style={styles.inputSenha}
-    value={senha}
-    onChangeText={handleChangeSenha}
-    secureTextEntry={!mostrarSenha}
-    autoCapitalize="none"
-    caretHidden={!mostrarCursor}
-    onFocus={() => setMostrarCursor(true)}
-    onBlur={() => setMostrarCursor(false)}
-    selection={senha.length === 0 ? { start: 0, end: 0 } : undefined}
-  />
+      <View style={styles.senhaContainer}>
+        <TextInput
+          placeholder="Senha"
+          placeholderTextColor="#000000"
+          style={styles.inputSenha}
+          value={senha}
+          onChangeText={handleChangeSenha}
+          secureTextEntry={!mostrarSenha}
+          autoCapitalize="none"
+          caretHidden={!mostrarCursor}
+          onFocus={() => setMostrarCursor(true)}
+          onBlur={() => setMostrarCursor(false)}
+          selection={senha.length === 0 ? { start: 0, end: 0 } : undefined}
+        />
 
-  <TouchableOpacity
-    onPress={() => setMostrarSenha(!mostrarSenha)}
-    style={styles.eyeButton}
-  >
-    <Ionicons
-      name={mostrarSenha ? 'eye-off-outline' : 'eye-outline'}
-      size={28}
-      color="#000"
-    />
-  </TouchableOpacity>
-</View>
+        <TouchableOpacity
+          onPress={() => setMostrarSenha(!mostrarSenha)}
+          style={styles.eyeButton}
+        >
+          <Ionicons
+            name={mostrarSenha ? 'eye-off-outline' : 'eye-outline'}
+            size={28}
+            color="#000"
+          />
+        </TouchableOpacity>
+      </View>
 
       <TouchableOpacity
         style={styles.buttonLogin}
@@ -157,32 +201,38 @@ export default function Login() {
         </Text>
       </TouchableOpacity>
 
-      <TouchableOpacity onPress={() => navigation.navigate('Criarconta')}>
-        <Text style={styles.footer}>
-          <Text style={styles.textCriar}>Criar conta</Text>
-        </Text>
+      <TouchableOpacity
+        style={styles.footer}
+        onPress={() => navigation.navigate('Criarconta')}
+        hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
+      >
+        <Text style={styles.textCriar}>Criar conta</Text>
       </TouchableOpacity>
 
       <Image
         source={require('../../../assets/images/line.png')}
         style={styles.line}
         resizeMode="contain"
+        pointerEvents="none"
       />
 
       <Image
         source={require('../../../assets/images/line.png')}
         style={styles.line2}
         resizeMode="contain"
+        pointerEvents="none"
       />
 
-      <View style={styles.containerVersion}>
+      <View style={styles.containerVersion} pointerEvents="none">
         <Text style={styles.versionText}>versão 1.0</Text>
       </View>
 
-      <TouchableOpacity onPress={() => navigation.navigate('recuperaSenha')}>
-        <Text style={styles.footer}>
-          <Text style={styles.textForgetPassWord}>Esqueci minha senha</Text>
-        </Text>
+      <TouchableOpacity
+        style={styles.footer}
+        onPress={() => navigation.navigate('recuperaSenha')}
+        hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
+      >
+        <Text style={styles.textForgetPassWord}>Esqueci minha senha</Text>
       </TouchableOpacity>
 
       <View style={styles.rememberContainer}>

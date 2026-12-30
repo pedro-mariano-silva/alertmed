@@ -5,6 +5,7 @@ import {
   TextInput,
   TouchableOpacity,
   Alert,
+  Linking,
 } from 'react-native';
 import Feather from '@expo/vector-icons/Feather';
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
@@ -79,6 +80,36 @@ export default function Criarconta() {
 
     try {
       setLoading(true);
+
+      const { data: comprou, error: erroCompra } = await supabase.rpc(
+        'verificar_compra_ativa',
+        { email_informado: emailLimpo }
+      );
+
+      if (erroCompra) {
+        console.log('Erro ao verificar compra:', erroCompra.message);
+        Alert.alert(
+          'Erro',
+          'Não foi possível validar sua compra agora. Tente novamente.'
+        );
+        return;
+      }
+
+      if (!comprou) {
+        Alert.alert(
+          'Compra não encontrada',
+          'Use o mesmo e-mail informado na compra do AlertMed ou adquira o acesso para criar sua conta.',
+          [
+            { text: 'Fechar', style: 'cancel' },
+            {
+              text: 'Adquirir agora',
+              onPress: () =>
+                Linking.openURL('https://alertmed-site-venda.vercel.app/'),
+            },
+          ]
+        );
+        return;
+      }
 
       const { data, error } = await supabase.auth.signUp({
         email: emailLimpo,

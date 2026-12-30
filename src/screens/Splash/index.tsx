@@ -34,7 +34,7 @@ export default function SplashScreen() {
         resizeMode="contain"
       />
       <Text style={styles.subtitle}>BOAS VINDAS!</Text>
-      <Text style={styles.subtitle2}>DESENVOLVIDO POR PEDRO MARIANO</Text>
+      <Text style={styles.subtitle2}>DESENVOLVIDO POR P5 TECNOLOGIA</Text>
     </View>
   );
 }
